@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Kids Color Quiz</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Fredoka', sans-serif;
+    background:linear-gradient(135deg,#ffecd2,#fcb69f);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+/* Floating bubbles */
+
+.bubble{
+    position:absolute;
+    border-radius:50%;
+    opacity:0.3;
+    animation:float 10s infinite linear;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(100vh);
+    }
+    to{
+        transform:translateY(-120vh);
+    }
+}
+
+.quiz-container{
+    width:90%;
+    max-width:500px;
+    background:white;
+    border-radius:30px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    position:relative;
+    z-index:10;
+}
+
+h1{
+    color:#ff6b6b;
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+#question{
+    font-size:28px;
+    margin-bottom:25px;
+    color:#444;
+}
+
+.options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.options button{
+    border:none;
+    padding:18px;
+    border-radius:20px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.25s;
+    box-shadow:0 5px 10px rgba(0,0,0,0.15);
+}
+
+.options button:hover{
+    transform:scale(1.08) rotate(-2deg);
+}
+
+#nextBtn{
+    margin-top:25px;
+    padding:14px 35px;
+    border:none;
+    border-radius:20px;
+    background:#6c5ce7;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+    display:none;
+    transition:0.3s;
+}
+
+#nextBtn:hover{
+    transform:scale(1.05);
+}
+
+.score{
+    font-size:32px;
+    color:#00b894;
+    margin-top:20px;
+}
+
+.star{
+    font-size:60px;
+    animation:spin 4s infinite linear;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Bubbles -->
+<div class="bubble" style="width:80px;height:80px;background:red;left:10%;animation-duration:12s;"></div>
+<div class="bubble" style="width:60px;height:60px;background:blue;left:30%;animation-duration:9s;"></div>
+<div class="bubble" style="width:100px;height:100px;background:yellow;left:70%;animation-duration:14s;"></div>
+<div class="bubble" style="width:70px;height:70px;background:green;left:85%;animation-duration:11s;"></div>
+
+<div class="quiz-container">
+
+    <div class="star">🌈</div>
+
+    <h1>Color Quiz</h1>
+
+    <div id="question"></div>
+
+    <div id="options" class="options"></div>
+
+    <button id="nextBtn">Next 🎉</button>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+question:"What color is the sky?",
+options:["Blue","Red","Pink","Black"],
+answer:"Blue"
+},
+
+{
+question:"What color is grass?",
+options:["Yellow","Green","Purple","White"],
+answer:"Green"
+},
+
+{
+question:"What color is a banana?",
+options:["Blue","Orange","Yellow","Gray"],
+answer:"Yellow"
+},
+
+{
+question:"What color is an apple?",
+options:["Red","Black","Brown","Silver"],
+answer:"Red"
+},
+
+{
+question:"What color is chocolate?",
+options:["Brown","Pink","Cyan","Gold"],
+answer:"Brown"
+},
+
+{
+question:"What color is milk?",
+options:["White","Orange","Green","Blue"],
+answer:"White"
+},
+
+{
+question:"What color is coal?",
+options:["Purple","Black","Yellow","Pink"],
+answer:"Black"
+},
+
+{
+question:"What color are leaves?",
+options:["Green","Red","Blue","Gray"],
+answer:"Green"
+},
+
+{
+question:"What color is an orange fruit?",
+options:["Orange","Silver","Black","White"],
+answer:"Orange"
+},
+
+{
+question:"What color is the sun?",
+options:["Yellow","Brown","Pink","Blue"],
+answer:"Yellow"
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+
+nextBtn.style.display = "none";
+
+let current = quizData[currentQuestion];
+
+questionEl.innerText = current.question;
+
+optionsEl.innerHTML = "";
+
+current.options.forEach(option=>{
+
+const button = document.createElement("button");
+
+button.innerText = option;
+
+button.style.background = option.toLowerCase();
+
+button.style.color =
+(option === "Yellow" || option === "White")
+? "black"
+: "white";
+
+button.onclick = ()=>checkAnswer(option);
+
+optionsEl.appendChild(button);
+
+});
+
+}
+
+function checkAnswer(selected){
+
+const correct = quizData[currentQuestion].answer;
+
+const buttons = document.querySelectorAll(".options button");
+
+buttons.forEach(btn=>{
+
+btn.disabled = true;
+
+if(btn.innerText === correct){
+btn.style.border = "5px solid lime";
+}
+
+if(btn.innerText === selected && selected !== correct){
+btn.style.border = "5px solid red";
+}
+
+});
+
+if(selected === correct){
+score++;
+}
+
+nextBtn.style.display = "inline-block";
+
+}
+
+nextBtn.addEventListener("click",()=>{
+
+currentQuestion++;
+
+if(currentQuestion < quizData.length){
+
+loadQuestion();
+
+}else{
+
+showScore();
+
+}
+
+});
+
+function showScore(){
+
+questionEl.innerHTML = "🎉 Amazing Job! 🎉";
+
+optionsEl.innerHTML = `
+<div class="score">
+⭐ Your Score: ${score}/${quizData.length} ⭐
+<br><br>
+🥳 Great Work Kid! 🥳
+</div>
+`;
+
+nextBtn.style.display = "none";
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
