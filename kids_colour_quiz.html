@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kids Colour Quiz</title>
+
+<style>
+    body{
+        margin:0;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        background: linear-gradient(135deg,#ffdde1,#ee9ca7,#a1c4fd,#c2ffd8);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        overflow:hidden;
+    }
+
+    .bubble{
+        position:absolute;
+        border-radius:50%;
+        opacity:0.3;
+        animation:float 10s infinite ease-in-out;
+    }
+
+    .bubble:nth-child(1){
+        width:120px;
+        height:120px;
+        background:#ff4d6d;
+        top:10%;
+        left:5%;
+    }
+
+    .bubble:nth-child(2){
+        width:180px;
+        height:180px;
+        background:#4dabf7;
+        bottom:5%;
+        right:10%;
+    }
+
+    .bubble:nth-child(3){
+        width:90px;
+        height:90px;
+        background:#ffd43b;
+        top:20%;
+        right:20%;
+    }
+
+    @keyframes float{
+        0%{transform:translateY(0px);}
+        50%{transform:translateY(-20px);}
+        100%{transform:translateY(0px);}
+    }
+
+    .quiz-box{
+        position:relative;
+        z-index:2;
+        width:90%;
+        max-width:550px;
+        background:white;
+        border-radius:30px;
+        padding:35px;
+        box-shadow:0 12px 30px rgba(0,0,0,0.25);
+        text-align:center;
+    }
+
+    h1{
+        font-size:40px;
+        color:#ff4081;
+        margin-bottom:10px;
+    }
+
+    .subtitle{
+        color:#666;
+        margin-bottom:25px;
+        font-size:18px;
+    }
+
+    .question{
+        font-size:28px;
+        color:#333;
+        margin-bottom:25px;
+        font-weight:bold;
+    }
+
+    .answers{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:15px;
+    }
+
+    button{
+        border:none;
+        border-radius:18px;
+        padding:18px;
+        font-size:20px;
+        cursor:pointer;
+        color:white;
+        font-weight:bold;
+        transition:0.25s;
+    }
+
+    button:hover{
+        transform:scale(1.06);
+    }
+
+    .red{background:#ff4d4d;}
+    .blue{background:#339af0;}
+    .green{background:#40c057;}
+    .yellow{background:#ffd43b;color:#333;}
+    .purple{background:#ae3ec9;}
+    .orange{background:#ff922b;}
+    .pink{background:#f06595;}
+    .teal{background:#12b886;}
+
+    #nextBtn{
+        margin-top:25px;
+        width:100%;
+        background:#222;
+    }
+
+    #score{
+        margin-top:20px;
+        font-size:32px;
+        color:#28a745;
+        font-weight:bold;
+    }
+
+    .star{
+        font-size:30px;
+        animation:spin 5s linear infinite;
+        display:inline-block;
+    }
+
+    @keyframes spin{
+        from{transform:rotate(0deg);}
+        to{transform:rotate(360deg);}
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+
+<div class="quiz-box">
+
+    <h1>🌈 Colour Quiz 🌈</h1>
+    <div class="subtitle">Fun learning game for kids!</div>
+
+    <div id="question" class="question"></div>
+
+    <div id="answers" class="answers"></div>
+
+    <button id="nextBtn">Next Question ➜</button>
+
+    <div id="score"></div>
+
+</div>
+
+<script>
+
+const quizData = [
+{
+    question:"🍎 What colour is an apple?",
+    answers:["Red","Blue","Green","Purple"],
+    correct:"Red"
+},
+{
+    question:"🌞 What colour is the sun?",
+    answers:["Yellow","Black","Pink","Blue"],
+    correct:"Yellow"
+},
+{
+    question:"🌿 What colour are leaves?",
+    answers:["Green","Orange","Red","Purple"],
+    correct:"Green"
+},
+{
+    question:"🫐 What colour are blueberries?",
+    answers:["Blue","Yellow","Brown","Pink"],
+    correct:"Blue"
+},
+{
+    question:"🍌 What colour is a banana?",
+    answers:["Yellow","Black","Purple","Pink"],
+    correct:"Yellow"
+},
+{
+    question:"🍊 What colour is an orange fruit?",
+    answers:["Orange","Blue","Grey","White"],
+    correct:"Orange"
+},
+{
+    question:"🌸 What colour are many flowers?",
+    answers:["Pink","Black","Brown","Grey"],
+    correct:"Pink"
+},
+{
+    question:"🍆 What colour is an eggplant?",
+    answers:["Purple","Red","Blue","Yellow"],
+    correct:"Purple"
+},
+{
+    question:"☁️ What colour are clouds usually?",
+    answers:["White","Green","Orange","Pink"],
+    correct:"White"
+},
+{
+    question:"🌊 What colour is the ocean usually shown as?",
+    answers:["Blue","Red","Brown","Grey"],
+    correct:"Blue"
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const scoreEl = document.getElementById("score");
+
+const buttonColors = [
+    "red","blue","green","yellow",
+    "purple","orange","pink","teal"
+];
+
+function loadQuestion(){
+
+    answersEl.innerHTML = "";
+    scoreEl.innerHTML = "";
+
+    const current = quizData[currentQuestion];
+
+    questionEl.innerHTML = current.question;
+
+    current.answers.forEach(answer => {
+
+        const btn = document.createElement("button");
+        btn.innerHTML = answer;
+
+        const randomColor = buttonColors[Math.floor(Math.random()*buttonColors.length)];
+        btn.classList.add(randomColor);
+
+        btn.onclick = () => selectAnswer(answer);
+
+        answersEl.appendChild(btn);
+    });
+}
+
+function selectAnswer(answer){
+
+    const correct = quizData[currentQuestion].correct;
+
+    if(answer === correct){
+        score++;
+        alert("🎉 Correct Answer!");
+    }else{
+        alert("❌ Wrong! Correct answer is " + correct);
+    }
+
+    Array.from(answersEl.children).forEach(btn=>{
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+    });
+}
+
+nextBtn.addEventListener("click",()=>{
+
+    currentQuestion++;
+
+    if(currentQuestion < quizData.length){
+        loadQuestion();
+    }else{
+        showScore();
+    }
+
+});
+
+function showScore(){
+
+    questionEl.innerHTML = "🎊 Quiz Finished 🎊";
+
+    answersEl.innerHTML = "";
+
+    scoreEl.innerHTML =
+        '<div class="star">⭐</div> Your Score: ' +
+        score + ' / ' + quizData.length +
+        ' <div class="star">⭐</div>';
+
+    nextBtn.style.display = "none";
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
